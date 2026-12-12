@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Indagación Científica</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FAF9F6',
+            slateBlue: '#1E3A5F',
+            slateBlueLight: '#2B5082',
+            sage: '#4A7C59',
+            sageLight: '#E8F2EB',
+            amberAccent: '#D97706',
+            amberSoft: '#FEF3C7',
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      font-size: 16px;
+      transition: font-size 0.25s ease;
+    }
+    html.projector-mode {
+      font-size: 19px;
+    }
+    body {
+      background-color: #FAF9F6;
+      color: #1F2937;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .water-level {
+      transition: height 2s ease-in-out, y 2s ease-in-out;
+    }
+    .plant-stem {
+      transition: height 2s ease-in-out, y 2s ease-in-out;
+    }
+    .temp-bar {
+      transition: height 2s ease-in-out, y 2s ease-in-out, fill 2s ease-in-out;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #FAF9F6; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Barra de navegación superior -->
+  <header class="sticky top-0 z-30 bg-ivory/95 backdrop-blur border-b border-gray-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <button onclick="goHome()" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-slateBlue text-white flex items-center justify-center shadow-sm group-hover:bg-slateBlueLight transition">
+          <!-- Icono matraz SVG -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.5L5.2 17.6A2 2 0 007 20.5h10a2 2 0 001.8-2.9L14 8.5V3" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 15h9" />
+          </svg>
+        </div>
+        <div>
+          <span class="block font-display font-bold text-slateBlue text-base sm:text-lg leading-tight">
+            Laboratorio de Indagación Científica
+          </span>
+          <span class="block text-xs text-gray-500">
+            Inspirado en la investigación del Prof. Joan J. Solaz-Portolés
+          </span>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="projectorBtn" onclick="toggleProjectorMode()"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-gray-200 bg-white text-gray-700 hover:border-slateBlue hover:text-slateBlue transition flex items-center gap-1.5 shadow-sm"
+          title="Aumenta el tamaño de texto para proyectar en clase">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          <span id="projectorLabel">Modo Aula</span>
+        </button>
+
+        <button onclick="openAboutModal()"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-gray-200 bg-white text-gray-700 hover:border-slateBlue hover:text-slateBlue transition flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Base científica</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de progreso del caso activo -->
+    <div id="progressBarContainer" class="hidden w-full bg-gray-200/70 h-1.5">
+      <div id="progressBarFill" class="bg-sage h-1.5 transition-all duration-500" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main id="appContainer" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8">
+    <!-- Se renderiza dinámicamente con JS -->
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="border-t border-gray-200/80 bg-white/60 mt-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
+      <p>Hecho con cariño para celebrar la ciencia, la creatividad y la curiosidad.</p>
+      <p class="text-gray-400">Rúbrica basada en Izquierdo-Sanchis et al. (2025)</p>
+    </div>
+  </footer>
+
+  <!-- Modal: Sobre este simulador -->
+  <div id="aboutModal" class="hidden fixed inset-0 z-50 bg-slateBlue/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-200 overflow-hidden fade-in">
+      <div class="bg-slateBlue text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg">Sobre este simulador</h3>
+        <button onclick="closeAboutModal()" class="text-white/80 hover:text-white p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 text-sm text-gray-700 leading-relaxed max-h-[75vh] overflow-y-auto">
+        <p>
+          El <strong>Laboratorio de Indagación Científica</strong> es un simulador interactivo inspirado en la investigación sobre creatividad científica y destrezas de indagación publicada por:
+        </p>
+        <div class="p-4 rounded-xl bg-ivory border border-gray-200 text-xs text-gray-600">
+          Izquierdo-Sanchis, E., Solaz-Portolés, J. J., Martín-Ezpeleta, A., &amp; Echegoyen-Sanz, Y. (2025).
+          <em>Are they Ready? Creative Self-Efficacy in Science and Performance of Pre-service Teachers.</em>
+          <strong>Science Education International</strong>, 36(4), 373–380.
+        </div>
+        <p>
+          En el estudio original (con una muestra de <strong>N = 213</strong> futuros docentes de Educación Primaria), se evaluaron <strong>6 destrezas clave de indagación científica</strong> mediante una rúbrica de 0 a 2 puntos:
+        </p>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <li class="bg-gray-50 p-2.5 rounded-lg border border-gray-100"><strong>1. Pregunta (PS):</strong> Formular una pregunta investigable.</li>
+          <li class="bg-gray-50 p-2.5 rounded-lg border border-gray-100"><strong>2. Variable Independiente (VI):</strong> Qué manipulamos.</li>
+          <li class="bg-gray-50 p-2.5 rounded-lg border border-gray-100"><strong>3. Variable Dependiente (VD):</strong> Qué medimos.</li>
+          <li class="bg-gray-50 p-2.5 rounded-lg border border-gray-100"><strong>4. Variables de Control (VC):</strong> Qué mantenemos constante.</li>
+          <li class="bg-gray-50 p-2.5 rounded-lg border border-gray-100"><strong>5. Hipótesis (FH):</strong> Predicción falsable.</li>
+          <li class="bg-gray-50 p-2.5 rounded-lg border border-gray-100"><strong>6. Diseño Experimental (DE):</strong> Procedimiento controlado.</li>
+        </ul>
+        <p class="text-xs text-gray-500">
+          Al terminar cualquier caso, tus puntuaciones se comparan automáticamente con las medias empíricas obtenidas en el artículo (media global: 1.08 / 2.00).
+        </p>
+      </div>
+      <div class="px-6 py-3 bg-gray-50 border-t border-gray-100 flex justify-end">
+        <button onclick="closeAboutModal()" class="px-4 py-2 rounded-xl bg-slateBlue text-white text-sm font-medium hover:bg-slateBlueLight transition">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lógica de la aplicación -->
+  <script>
+    // =========================================================================
+    // 1. DATOS EMPÍRICOS DE REFERENCIA (Izquierdo-Sanchis et al., 2025, N=213)
+    // =========================================================================
+    const EMPIRICAL_BENCHMARK = {
+      PS: { label: 'Pregunta (PS)', full: 'Pregunta de investigación', ref: 1.44 },
+      VC: { label: 'Control (VC)', full: 'Variables de control', ref: 1.23 },
+      VI: { label: 'Indep. (VI)', full: 'Variable independiente', ref: 1.12 },
+      FH: { label: 'Hipótesis (FH)', full: 'Formulación de hipótesis', ref: 0.96 },
+      VD: { label: 'Depend. (VD)', full: 'Variable dependiente', ref: 0.88 },
+      DE: { label: 'Diseño (DE)', full: 'Diseño experimental', ref: 0.82 },
+    };
+    const EMPIRICAL_GLOBAL_MEAN = 1.08;
+
+    // =========================================================================
+    // 2. CASOS COTIDIANOS DE INDAGACIÓN
+    // =========================================================================
+    const CASES = [
+      {
+        id: 'evaporacion',
+        badge: 'Caso 1 · Inspirado en el estudio',
+        title: 'El misterio de la evaporación',
+        subtitle: '¿Por qué el agua de un plato ancho desaparece antes que la de un vaso alto?',
+        icon: '💧',
+        story: 'Al limpiar el patio de la facultad en una mañana soleada, quedan dos recipientes con la misma cantidad de agua: un plato hondo ancho y un vaso estrecho y alto. Al cabo de unas horas, el plato está casi seco mientras que el vaso todavía conserva gran parte del agua. Queremos investigar científicamente este fenómeno.',
+        ps: {
+          prompt: 'Selecciona la pregunta de investigación más precisa y contrastable para estudiar este fenómeno:',
+          options: [
+            {
+              text: '¿Por qué el agua desaparece cuando hace buen tiempo en el patio?',
+              score: 0,
+              feedback: 'Es demasiado vaga y general. No identifica ninguna variable manipulable ni qué se va a medir exactamente.'
+            },
+            {
+              text: '¿Influye el recipiente en que el agua se evapore antes o después?',
+              score: 1,
+              feedback: 'Parcialmente correcta: señala la idea general, pero "el recipiente" es impreciso (¿su material, su color, su forma o su superficie?).'
+            },
+            {
+              text: '¿Cómo afecta el área de la superficie expuesta al aire a la velocidad de evaporación del agua?',
+              score: 2,
+              feedback: '¡Excelente! Conecta de forma precisa una variable manipulable (área de la superficie) con una variable medible (velocidad de evaporación).'
+            }
+          ]
+        },
+        variables: [
+          { id: 'v1', label: 'Área de la superficie del agua expuesta al aire', correct: 'VI' },
+          { id: 'v2', label: 'Volumen de agua evaporada tras 4 horas (en ml)', correct: 'VD' },
+          { id: 'v3', label: 'Volumen inicial de agua (200 ml) y temperatura ambiente', correct: 'VC' },
+          { id: 'v4', label: 'Exposición al sol y corrientes de aire (mismo lugar)', correct: 'VC' },
+          { id: 'v5', label: 'El día de la semana en que se realiza la observación', correct: 'IRR' }
+        ],
+        fh: {
+          prompt: 'Elige la hipótesis más rigurosa y falsable que conecte tus variables:',
+          options: [
+            {
+              text: 'El agua se evapora porque el sol calienta mucho el patio durante la mañana.',
+              score: 0,
+              feedback: 'No es una hipótesis contrastable entre las variables del experimento; es solo una explicación genérica.'
+            },
+            {
+              text: 'Creo que el agua del plato se secará diferente a la del vaso.',
+              score: 1,
+              feedback: 'Indica que habrá una diferencia, pero no especifica la dirección del efecto ni menciona la superficie expuesta.'
+            },
+            {
+              text: 'Si aumentamos el área de superficie del agua expuesta al aire, entonces se evaporará un mayor volumen de agua en el mismo tiempo, manteniendo constantes la temperatura y el volumen inicial.',
+              score: 2,
+              feedback: '¡Impecable! Establece una relación clara y direccional entre VI y VD, y es totalmente falsable.'
+            }
+          ]
+        },
+        de: {
+          prompt: 'Elige el diseño experimental que permita obtener resultados válidos y replicables:',
+          options: [
+            {
+              id: 'bad',
+              title: 'Diseño A: Prueba rápida al aire libre',
+              desc: 'Llenar un plato ancho con 200 ml de agua al sol y un vaso estrecho con 300 ml a la sombra. Observar a simple vista cuál parece tener menos agua por la tarde.',
+              score: 0,
+              feedback: 'Fallo grave de control de variables: cambian a la vez el volumen inicial, la exposición al sol y la superficie. Además, no hay medición cuantitativa.',
+              simResult: 'Experimento no concluyente: al variar sol y volumen inicial a la vez, no sabemos si influyó la superficie o el calor.'
+            },
+            {
+              id: 'mid',
+              title: 'Diseño B: Comparación sin medición precisa',
+              desc: 'Colocar 200 ml de agua en un plato ancho y 200 ml en un vaso estrecho, ambos en la misma mesa al sol. Mirar cada hora cuál está más vacío.',
+              score: 1,
+              feedback: 'Buen control de variables iniciales, pero carece de instrumento de medida (probeta/báscula) y de un tiempo fijo registrado para cuantificar la VD.',
+              simResult: 'Resultado cualitativo: se ve menos agua en el plato, pero no podemos cuantificar la tasa de evaporación.'
+            },
+            {
+              id: 'good',
+              title: 'Diseño C: Experimento controlado y cuantitativo',
+              desc: 'Verter exactamente 200 ml de agua en tres recipientes de distinto diámetro (estrecho, medio, ancho) del mismo material. Colocarlos juntos en el mismo lugar y medir con probeta el agua restante cada 2 horas.',
+              score: 2,
+              feedback: '¡Diseño riguroso! Manipula solo la VI (diámetro/superficie), controla volumen, material y entorno, y mide cuantitativamente la VD.',
+              simResult: 'Resultado concluyente: el recipiente ancho perdió 95 ml, el medio 55 ml y el estrecho solo 22 ml en 4 horas.'
+            }
+          ]
+        }
+      },
+      {
+        id: 'cafe',
+        badge: 'Caso 2 · Control de variables',
+        title: 'El café de las 9:00',
+        subtitle: '¿Por qué el café se enfría mucho antes en una taza metálica que en una de cerámica?',
+        icon: '☕',
+        story: 'En la sala de profesores, dos compañeros se sirven café recién hecho. Uno usa un vaso metálico fino y el otro una taza de cerámica gruesa. Quince minutos después, el café del vaso metálico está tibio mientras el de cerámica sigue caliente. Vamos a diseñar una indagación para comprobar el efecto del material del recipiente.',
+        ps: {
+          prompt: 'Selecciona la pregunta de investigación más adecuada:',
+          options: [
+            {
+              text: '¿Qué café sabe mejor después de quince minutos en la sala?',
+              score: 0,
+              feedback: 'Es una pregunta subjetiva sobre el sabor, no sobre el fenómeno físico de enfriamiento.'
+            },
+            {
+              text: '¿Se enfría más rápido el café en unas tazas que en otras?',
+              score: 1,
+              feedback: 'Es una pregunta orientativa, pero no concreta qué propiedad de la taza (material, grosor, tapa) se va a investigar.'
+            },
+            {
+              text: '¿Cómo influye el material del recipiente (metal frente a cerámica) en la disminución de temperatura del café durante 15 minutos?',
+              score: 2,
+              feedback: '¡Perfecto! Define claramente qué comparamos (material) y qué vamos a medir (descenso de temperatura en 15 minutos).'
+            }
+          ]
+        },
+        variables: [
+          { id: 'v1', label: 'Material del recipiente (acero inoxidable vs. cerámica)', correct: 'VI' },
+          { id: 'v2', label: 'Temperatura del café medida cada 3 minutos (en °C)', correct: 'VD' },
+          { id: 'v3', label: 'Temperatura inicial del café (85 °C) y volumen (200 ml)', correct: 'VC' },
+          { id: 'v4', label: 'Forma, tamaño de la abertura y temperatura de la sala', correct: 'VC' },
+          { id: 'v5', label: 'La marca de la cafetera usada en el edificio', correct: 'IRR' }
+        ],
+        fh: {
+          prompt: 'Elige la hipótesis más rigurosa para este experimento:',
+          options: [
+            {
+              text: 'El metal siempre está más frío al tacto que la cerámica.',
+              score: 0,
+              feedback: 'Describe una sensación térmica cotidiana, pero no predice el comportamiento de la temperatura del café en el experimento.'
+            },
+            {
+              text: 'El café cambiará de temperatura de forma distinta según la taza.',
+              score: 1,
+              feedback: 'Es demasiado ambigua: no predice en qué material se enfriará más rápido.'
+            },
+            {
+              text: 'Dado que el metal conduce mejor el calor que la cerámica, el café en el recipiente metálico perderá más grados Celsius en 15 minutos que el de cerámica, a igual volumen y temperatura inicial.',
+              score: 2,
+              feedback: '¡Muy bien! Conecta teoría (conductividad térmica) con una predicción medible y falsable.'
+            }
+          ]
+        },
+        de: {
+          prompt: 'Selecciona el mejor diseño experimental para probar tu hipótesis:',
+          options: [
+            {
+              id: 'bad',
+              title: 'Diseño A: Dos tazas cualquiera',
+              desc: 'Servir café caliente en un vaso metálico sin tapa y en una taza de cerámica con tapa. Probar con un sorbo a los 15 minutos cuál quema más.',
+              score: 0,
+              feedback: 'Introduce una variable confundida (la tapa) y usa una medición subjetiva ("cuál quema más") en lugar de un termómetro.',
+              simResult: 'Experimento no concluyente: la tapa impide la evaporación, así que no podemos atribuir la diferencia solo al material.'
+            },
+            {
+              id: 'mid',
+              title: 'Diseño B: Con termómetro, pero sin igualar volúmenes',
+              desc: 'Poner café en un vaso metálico y en una taza de cerámica sin tapa. Medir con termómetro digital a los 15 minutos.',
+              score: 1,
+              feedback: 'Mejora al usar termómetro y quitar la tapa, pero no asegura el mismo volumen ni la misma temperatura inicial exacta.',
+              simResult: 'Resultado poco fiable: pequeñas diferencias en el volumen inicial alteran la velocidad de enfriamiento.'
+            },
+            {
+              id: 'good',
+              title: 'Diseño C: Protocolo térmico controlado',
+              desc: 'Verter 200 ml de agua a 85 °C en dos recipientes de igual forma y abertura (uno metálico, otro cerámico), ambos sin tapa y en la misma mesa. Registrar la temperatura con termómetro digital cada 3 minutos durante 15 minutos.',
+              score: 2,
+              feedback: '¡Excelente control experimental! Aísla el material como única VI y registra una serie temporal precisa de la VD.',
+              simResult: 'Resultado concluyente: a los 15 min, el vaso metálico bajó a 54 °C y el de cerámica se mantuvo en 67 °C.'
+            }
+          ]
+        }
+      },
+      {
+        id: 'lentejas',
+        badge: 'Caso 3 · Biología en casa',
+        title: 'Luz y crecimiento en el balcón',
+        subtitle: '¿Cómo afecta la cantidad de luz solar al crecimiento de plántulas de lenteja?',
+        icon: '🌱',
+        story: 'En un experimento escolar, unas semillas de lenteja colocadas cerca de la ventana crecieron con tallos firmes y hojas verdes, mientras que otras en un rincón interior crecieron muy distinto. Queremos investigar de forma rigurosa el papel de las horas de luz solar.',
+        ps: {
+          prompt: 'Elige la pregunta de investigación mejor formulada:',
+          options: [
+            {
+              text: '¿Las plantas necesitan luz para vivir felices?',
+              score: 0,
+              feedback: 'Es una pregunta cerrada de sí/no y con lenguaje antropomórfico ("felices"), no adecuada para indagación cuantitativa.'
+            },
+            {
+              text: '¿Crecen mejor las lentejas en el balcón que dentro de casa?',
+              score: 1,
+              feedback: 'Parcialmente correcta, pero "balcón vs. dentro de casa" mezcla luz, temperatura y humedad, y "mejor" no define qué medimos.'
+            },
+            {
+              text: '¿Cómo influye el número diario de horas de exposición a la luz en la altura alcanzada por plántulas de lenteja tras 10 días?',
+              score: 2,
+              feedback: '¡Magnífica pregunta! Especifica exactamente la VI (horas diarias de luz) y la VD (altura en cm tras 10 días).'
+            }
+          ]
+        },
+        variables: [
+          { id: 'v1', label: 'Horas diarias de exposición a la luz (0 h, 4 h y 8 h)', correct: 'VI' },
+          { id: 'v2', label: 'Altura media de los tallos (en cm) al cabo de 10 días', correct: 'VD' },
+          { id: 'v3', label: 'Cantidad de agua de riego (20 ml/día) y tipo de sustrato', correct: 'VC' },
+          { id: 'v4', label: 'Número y variedad de semillas por maceta y temperatura', correct: 'VC' },
+          { id: 'v5', label: 'El color de la etiqueta adhesiva de cada maceta', correct: 'IRR' }
+        ],
+        fh: {
+          prompt: 'Selecciona la hipótesis científica más sólida:',
+          options: [
+            {
+              text: 'Las semillas de lenteja crecen rápido si las riegas todos los días.',
+              score: 0,
+              feedback: 'Habla del riego (que debe ser una variable de control) y no de la luz, que es nuestra variable independiente.'
+            },
+            {
+              text: 'La luz hará que las lentejas tengan un crecimiento diferente.',
+              score: 1,
+              feedback: 'Es demasiado general: no concreta qué patrón de crecimiento se espera según las horas de luz.'
+            },
+            {
+              text: 'Si exponemos las plántulas a 8 horas diarias de luz, alcanzarán un crecimiento vigoroso y hojas verdes, diferenciándose en altura y desarrollo de las expuestas a 4 h o 0 h, manteniendo iguales el riego y el sustrato.',
+              score: 2,
+              feedback: '¡Excelente! Plantea una predicción clara, contrastable y especifica las condiciones de control.'
+            }
+          ]
+        },
+        de: {
+          prompt: 'Elige el diseño experimental más riguroso:',
+          options: [
+            {
+              id: 'bad',
+              title: 'Diseño A: Dos macetas distintas',
+              desc: 'Plantar 5 lentejas en algodón al sol y regarlas cada día, y 5 lentejas en tierra en un armario sin regarlas. Ver cuál está más bonita a la semana.',
+              score: 0,
+              feedback: 'Mezcla sustrato (algodón vs. tierra), riego y luz. Además, "más bonita" no es una medición objetiva.',
+              simResult: 'Experimento no concluyente: las del armario se secaron por falta de agua, no necesariamente por falta de luz.'
+            },
+            {
+              id: 'mid',
+              title: 'Diseño B: Una sola semilla por condición',
+              desc: 'Plantar 1 semilla en tierra con 8 h de luz y 1 semilla con 0 h de luz, regando igual. Medir su altura con regla a los 10 días.',
+              score: 1,
+              feedback: 'Controla bien el riego y usa regla, pero usar solo 1 semilla por grupo hace el experimento muy vulnerable al azar (si una no germina, falla todo).',
+              simResult: 'Resultado poco robusto: con una sola semilla por grupo no podemos descartar variabilidad individual.'
+            },
+            {
+              id: 'good',
+              title: 'Diseño C: Múltiples réplicas y control estricto',
+              desc: 'Preparar 3 macetas idénticas con la misma tierra y 10 semillas cada una. Exponerlas a 0 h, 4 h y 8 h de luz al día respectivamente, a igual temperatura y con 20 ml de agua diarios. Medir con regla la altura media a los 10 días.',
+              score: 2,
+              feedback: '¡Diseño ejemplar! Incluye réplicas (10 semillas por grupo), tres niveles de VI, control estricto de VC y medición cuantitativa.',
+              simResult: 'Resultado concluyente: 8 h de luz (11.5 cm, tallo firme y verde), 4 h (8.2 cm), 0 h (tallo pálido/etiolado).'
+            }
+          ]
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 3. ESTADO DE LA APLICACIÓN
+    // =========================================================================
+    const state = {
+      view: 'home', // 'home' | 'case' | 'results'
+      caseIndex: 0,
+      step: 1, // 1: PS, 2: Variables (VI, VD, VC), 3: FH, 4: DE
+      scores: { PS: 0, VI: 0, VD: 0, VC: 0, FH: 0, DE: 0 },
+      psSelected: null,
+      varAssignments: {}, // { v1: 'VI' | 'VD' | 'VC' | 'IRR' }
+      varChecked: false,
+      fhSelected: null,
+      deSelected: null,
+      simRunning: false,
+      simCompleted: false,
+      projectorMode: false,
+    };
+
+    const appEl = document.getElementById('appContainer');
+    const progressContainer = document.getElementById('progressBarContainer');
+    const progressFill = document.getElementById('progressBarFill');
+
+    // =========================================================================
+    // 4. UTILIDADES DE INTERFAZ
+    // =========================================================================
+    function toggleProjectorMode() {
+      state.projectorMode = !state.projectorMode;
+      document.documentElement.classList.toggle('projector-mode', state.projectorMode);
+      const btn = document.getElementById('projectorBtn');
+      const label = document.getElementById('projectorLabel');
+      if (state.projectorMode) {
+        btn.classList.add('bg-slateBlue', 'text-white', 'border-slateBlue');
+        btn.classList.remove('bg-white', 'text-gray-700');
+        label.textContent = 'Modo Aula: ON';
+      } else {
+        btn.classList.remove('bg-slateBlue', 'text-white', 'border-slateBlue');
+        btn.classList.add('bg-white', 'text-gray-700');
+        label.textContent = 'Modo Aula';
+      }
+    }
+
+    function openAboutModal() {
+      document.getElementById('aboutModal').classList.remove('hidden');
+    }
+    function closeAboutModal() {
+      document.getElementById('aboutModal').classList.add('hidden');
+    }
+
+    function goHome() {
+      state.view = 'home';
+      progressContainer.classList.add('hidden');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startCase(index) {
+      state.view = 'case';
+      state.caseIndex = index;
+      state.step = 1;
+      state.scores = { PS: 0, VI: 0, VD: 0, VC: 0, FH: 0, DE: 0 };
+      state.psSelected = null;
+      state.varAssignments = {};
+      state.varChecked = false;
+      state.fhSelected = null;
+      state.deSelected = null;
+      state.simRunning = false;
+      state.simCompleted = false;
+      progressContainer.classList.remove('hidden');
+      updateProgressBar();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateProgressBar() {
+      if (state.view === 'case') {
+        const pct = (state.step / 4) * 100;
+        progressFill.style.width = `${pct}%`;
+      } else if (state.view === 'results') {
+        progressFill.style.width = '100%';
+      }
+    }
+
+    // =========================================================================
+    // 5. RENDERIZADO PRINCIPAL
+    // =========================================================================
+    function render() {
+      if (state.view === 'home') renderHome();
+      else if (state.view === 'case') renderCaseStep();
+      else if (state.view === 'results') renderResults();
+    }
+
+    // --- VISTA INICIO ---
+    function renderHome() {
+      appEl.innerHTML = `
+        <div class="fade-in space-y-8">
+          <!-- Hero editorial -->
+          <section class="bg-white rounded-3xl p-6 sm:p-10 border border-gray-200/90 shadow-sm relative overflow-hidden">
+            <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-sageLight/60 blur-2xl pointer-events-none"></div>
+            <div class="relative z-10 max-w-3xl space-y-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sageLight text-sage text-xs font-semibold tracking-wide uppercase">
+                <span>Simulador de Indagación Científica</span>
+              </div>
+              <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-slateBlue tracking-tight leading-tight">
+                ¿Pensamos como científicos ante un problema cotidiano?
+              </h1>
+              <p class="text-gray-600 text-base sm:text-lg leading-relaxed">
+                Elige uno de los tres casos de laboratorio cotidiano, supera las <strong>6 destrezas de indagación</strong> (pregunta, variables, hipótesis y diseño experimental) y compara tu perfil con los resultados reales publicados en <em>Science Education International</em> (2025).
+              </p>
+            </div>
+          </section>
+
+          <!-- Selección de casos -->
+          <section class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-xl font-bold text-slateBlue">Elige un caso para investigar</h2>
+              <span class="text-xs text-gray-500">Duración aprox.: 3–4 min por caso</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              ${CASES.map((c, idx) => `
+                <article class="bg-white rounded-2xl p-6 border border-gray-200 hover:border-slateBlue/50 hover:shadow-md transition flex flex-col justify-between group">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                      <span class="text-3xl">${c.icon}</span>
+                      <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-ivory border border-gray-200 text-gray-600">
+                        ${c.badge}
+                      </span>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-slateBlue group-hover:text-slateBlueLight transition">
+                      ${c.title}
+                    </h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                      ${c.subtitle}
+                    </p>
+                  </div>
+                  <button onclick="startCase(${idx})"
+                    class="mt-6 w-full py-2.5 px-4 rounded-xl bg-slateBlue text-white font-medium text-sm hover:bg-slateBlueLight transition flex items-center justify-center gap-2 shadow-sm">
+                    <span>Iniciar investigación</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                  </button>
+                </article>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Tarjeta informativa de la rúbrica -->
+          <section class="bg-slateBlue text-white rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <h3 class="font-display font-bold text-base sm:text-lg">Evaluación con rúbrica empírica (0 a 2 puntos)</h3>
+              <p class="text-sm text-white/80">
+                En el estudio de Izquierdo-Sanchis, Solaz-Portolés et al. (2025), la media global fue de <strong>1.08 / 2.00</strong>, siendo el <em>Diseño Experimental (0.82)</em> el mayor reto. ¿Lograrás superarlo?
+              </p>
+            </div>
+            <button onclick="openAboutModal()" class="shrink-0 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-medium transition">
+              Ver detalles
+            </button>
+          </section>
+        </div>
+      `;
+    }
+
+    // --- VISTA DE PASO DEL CASO ---
+    function renderCaseStep() {
+      const currentCase = CASES[state.caseIndex];
+      updateProgressBar();
+
+      const stepLabels = [
+        'Paso 1 de 4 · Pregunta (PS)',
+        'Paso 2 de 4 · Variables (VI, VD, VC)',
+        'Paso 3 de 4 · Hipótesis (FH)',
+        'Paso 4 de 4 · Diseño Experimental (DE)'
+      ];
+
+      let stepHTML = '';
+      if (state.step === 1) stepHTML = renderStepPS(currentCase);
+      else if (state.step === 2) stepHTML = renderStepVariables(currentCase);
+      else if (state.step === 3) stepHTML = renderStepFH(currentCase);
+      else if (state.step === 4) stepHTML = renderStepDE(currentCase);
+
+      appEl.innerHTML = `
+        <div class="fade-in space-y-6">
+          <!-- Cabecera del caso -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">${currentCase.icon}</span>
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-sage">${stepLabels[state.step - 1]}</span>
+                <h2 class="font-display font-bold text-xl sm:text-2xl text-slateBlue">${currentCase.title}</h2>
+              </div>
+            </div>
+            <button onclick="goHome()" class="text-xs font-medium text-gray-500 hover:text-slateBlue underline">
+              Cambiar de caso
+            </button>
+          </div>
+
+          <!-- Contexto del problema -->
+          <div class="bg-white rounded-2xl p-5 border border-gray-200/90 shadow-sm">
+            <p class="text-sm sm:text-base text-gray-700 leading-relaxed">
+              <strong class="text-slateBlue">Situación:</strong> ${currentCase.story}
+            </p>
+          </div>
+
+          <!-- Contenido interactivo del paso -->
+          ${stepHTML}
+        </div>
+      `;
+    }
+
+    // --- PASO 1: PREGUNTA DE INVESTIGACIÓN ---
+    function renderStepPS(c) {
+      const selected = state.psSelected;
+      return `
+        <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-5">
+          <div>
+            <h3 class="font-display font-bold text-lg text-slateBlue">1. Formulación de la Pregunta de Investigación (PS)</h3>
+            <p class="text-sm text-gray-600 mt-1">${c.ps.prompt}</p>
+          </div>
+
+          <div class="space-y-3">
+            ${c.ps.options.map((opt, i) => {
+              const isChosen = selected === i;
+              let borderClass = 'border-gray-200 hover:border-slateBlue/50 bg-ivory/40';
+              if (selected !== null) {
+                if (isChosen) {
+                  borderClass = opt.score === 2 ? 'border-sage bg-sageLight/60 ring-1 ring-sage'
+                    : opt.score === 1 ? 'border-amberAccent bg-amberSoft/50 ring-1 ring-amberAccent'
+                    : 'border-red-400 bg-red-50 ring-1 ring-red-400';
+                } else {
+                  borderClass = 'border-gray-100 bg-gray-50/50 opacity-65';
+                }
+              }
+              return `
+                <button ${selected !== null ? 'disabled' : ''} onclick="selectPS(${i})"
+                  class="w-full text-left p-4 rounded-xl border transition ${borderClass}">
+                  <div class="flex items-start justify-between gap-3">
+                    <span class="text-sm sm:text-base font-medium text-gray-800">${opt.text}</span>
+                    ${isChosen ? scoreBadge(opt.score) : ''}
+                  </div>
+                  ${isChosen ? `<p class="mt-2.5 text-xs sm:text-sm text-gray-700 border-t border-black/5 pt-2">${opt.feedback}</p>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${selected !== null ? `
+            <div class="flex justify-end pt-2">
+              <button onclick="nextStep()" class="px-5 py-2.5 rounded-xl bg-slateBlue text-white text-sm font-semibold hover:bg-slateBlueLight transition shadow-sm">
+                Continuar al Laboratorio de Variables →
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function selectPS(idx) {
+      state.psSelected = idx;
+      state.scores.PS = CASES[state.caseIndex].ps.options[idx].score;
+      renderCaseStep();
+    }
+
+    // --- PASO 2: LABORATORIO DE VARIABLES (VI, VD, VC) ---
+    function renderStepVariables(c) {
+      const roles = [
+        { key: 'VI', label: 'Var. Independiente', short: 'VI', desc: 'La que manipulamos' },
+        { key: 'VD', label: 'Var. Dependiente', short: 'VD', desc: 'La que medimos' },
+        { key: 'VC', label: 'Var. de Control', short: 'VC', desc: 'Constante' },
+        { key: 'IRR', label: 'Irrelevante', short: 'Irrel.', desc: 'No afecta' }
+      ];
+
+      const allAssigned = c.variables.every(v => state.varAssignments[v.id]);
+
+      return `
+        <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-5">
+          <div>
+            <h3 class="font-display font-bold text-lg text-slateBlue">2. Laboratorio de Variables (VI, VD y VC)</h3>
+            <p class="text-sm text-gray-600 mt-1">
+              Clasifica cada factor del experimento tocando la categoría correspondiente. Recuerda: manipulamos la <strong>VI</strong>, medimos la <strong>VD</strong> y mantenemos constantes las <strong>VC</strong>.
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            ${c.variables.map(v => {
+              const assigned = state.varAssignments[v.id];
+              const isCorrect = state.varChecked && assigned === v.correct;
+              const isWrong = state.varChecked && assigned !== v.correct;
+
+              return `
+                <div class="p-4 rounded-xl border ${isCorrect ? 'border-sage bg-sageLight/40' : isWrong ? 'border-amberAccent bg-amberSoft/40' : 'border-gray-200 bg-ivory/40'} space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="text-sm sm:text-base font-medium text-gray-800">${v.label}</span>
+                    ${state.varChecked ? (
+                      isCorrect
+                        ? `<span class="shrink-0 text-xs font-bold text-sage">✓ Correcto</span>`
+                        : `<span class="shrink-0 text-xs font-bold text-amberAccent">Era: ${v.correct === 'IRR' ? 'Irrelevante' : v.correct}</span>`
+                    ) : ''}
+                  </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    ${roles.map(r => {
+                      const active = assigned === r.key;
+                      return `
+                        <button ${state.varChecked ? 'disabled' : ''} onclick="assignVar('${v.id}', '${r.key}')"
+                          class="px-3 py-2 rounded-lg text-xs font-medium border transition text-center ${
+                            active
+                              ? 'bg-slateBlue text-white border-slateBlue shadow-sm'
+                              : 'bg-white text-gray-700 border-gray-200 hover:border-slateBlue/50'
+                          }">
+                          ${r.label}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          ${!state.varChecked ? `
+            <div class="flex items-center justify-between pt-2">
+              <span class="text-xs text-gray-500">
+                ${allAssigned ? '¡Todos los factores clasificados!' : 'Clasifica los 5 factores para evaluar.'}
+              </span>
+              <button ${!allAssigned ? 'disabled' : ''} onclick="checkVariables()"
+                class="px-5 py-2.5 rounded-xl text-sm font-semibold transition shadow-sm ${
+                  allAssigned ? 'bg-sage text-white hover:opacity-90' : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                }">
+                Comprobar variables
+              </button>
+            </div>
+          ` : `
+            <div class="p-4 rounded-xl bg-ivory border border-gray-200 space-y-2">
+              <h4 class="font-display font-bold text-sm text-slateBlue">Evaluación desglosada de variables:</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                <div class="p-2.5 rounded-lg bg-white border border-gray-200 flex items-center justify-between">
+                  <span>Var. Independiente (VI)</span>
+                  ${scoreBadge(state.scores.VI)}
+                </div>
+                <div class="p-2.5 rounded-lg bg-white border border-gray-200 flex items-center justify-between">
+                  <span>Var. Dependiente (VD)</span>
+                  ${scoreBadge(state.scores.VD)}
+                </div>
+                <div class="p-2.5 rounded-lg bg-white border border-gray-200 flex items-center justify-between">
+                  <span>Var. de Control (VC)</span>
+                  ${scoreBadge(state.scores.VC)}
+                </div>
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button onclick="nextStep()" class="px-5 py-2.5 rounded-xl bg-slateBlue text-white text-sm font-semibold hover:bg-slateBlueLight transition shadow-sm">
+                Continuar a Hipótesis →
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function assignVar(varId, role) {
+      state.varAssignments[varId] = role;
+      renderCaseStep();
+    }
+
+    function checkVariables() {
+      const c = CASES[state.caseIndex];
+      // Evaluar VI (0 o 2; 1 si eligió bien el factor pero también marcó otro extra como VI)
+      const viTarget = c.variables.find(v => v.correct === 'VI');
+      const viChosen = c.variables.filter(v => state.varAssignments[v.id] === 'VI');
+      if (state.varAssignments[viTarget.id] === 'VI' && viChosen.length === 1) state.scores.VI = 2;
+      else if (state.varAssignments[viTarget.id] === 'VI') state.scores.VI = 1;
+      else state.scores.VI = 0;
+
+      // Evaluar VD
+      const vdTarget = c.variables.find(v => v.correct === 'VD');
+      const vdChosen = c.variables.filter(v => state.varAssignments[v.id] === 'VD');
+      if (state.varAssignments[vdTarget.id] === 'VD' && vdChosen.length === 1) state.scores.VD = 2;
+      else if (state.varAssignments[vdTarget.id] === 'VD') state.scores.VD = 1;
+      else state.scores.VD = 0;
+
+      // Evaluar VC (hay 2 variables de control)
+      const vcTargets = c.variables.filter(v => v.correct === 'VC');
+      const vcCorrectCount = vcTargets.filter(v => state.varAssignments[v.id] === 'VC').length;
+      const vcFalsePositives = c.variables.filter(v => v.correct !== 'VC' && state.varAssignments[v.id] === 'VC').length;
+      if (vcCorrectCount === 2 && vcFalsePositives === 0) state.scores.VC = 2;
+      else if (vcCorrectCount >= 1) state.scores.VC = 1;
+      else state.scores.VC = 0;
+
+      state.varChecked = true;
+      renderCaseStep();
+    }
+
+    // --- PASO 3: HIPÓTESIS (FH) ---
+    function renderStepFH(c) {
+      const selected = state.fhSelected;
+      return `
+        <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-5">
+          <div>
+            <h3 class="font-display font-bold text-lg text-slateBlue">3. Formulación de Hipótesis (FH)</h3>
+            <p class="text-sm text-gray-600 mt-1">${c.fh.prompt}</p>
+          </div>
+
+          <div class="space-y-3">
+            ${c.fh.options.map((opt, i) => {
+              const isChosen = selected === i;
+              let borderClass = 'border-gray-200 hover:border-slateBlue/50 bg-ivory/40';
+              if (selected !== null) {
+                if (isChosen) {
+                  borderClass = opt.score === 2 ? 'border-sage bg-sageLight/60 ring-1 ring-sage'
+                    : opt.score === 1 ? 'border-amberAccent bg-amberSoft/50 ring-1 ring-amberAccent'
+                    : 'border-red-400 bg-red-50 ring-1 ring-red-400';
+                } else {
+                  borderClass = 'border-gray-100 bg-gray-50/50 opacity-65';
+                }
+              }
+              return `
+                <button ${selected !== null ? 'disabled' : ''} onclick="selectFH(${i})"
+                  class="w-full text-left p-4 rounded-xl border transition ${borderClass}">
+                  <div class="flex items-start justify-between gap-3">
+                    <span class="text-sm sm:text-base font-medium text-gray-800">${opt.text}</span>
+                    ${isChosen ? scoreBadge(opt.score) : ''}
+                  </div>
+                  ${isChosen ? `<p class="mt-2.5 text-xs sm:text-sm text-gray-700 border-t border-black/5 pt-2">${opt.feedback}</p>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${selected !== null ? `
+            <div class="flex justify-end pt-2">
+              <button onclick="nextStep()" class="px-5 py-2.5 rounded-xl bg-slateBlue text-white text-sm font-semibold hover:bg-slateBlueLight transition shadow-sm">
+                Continuar al Diseño Experimental →
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function selectFH(idx) {
+      state.fhSelected = idx;
+      state.scores.FH = CASES[state.caseIndex].fh.options[idx].score;
+      renderCaseStep();
+    }
+
+    // --- PASO 4: DISEÑO EXPERIMENTAL (DE) + SIMULACIÓN VISUAL ---
+    function renderStepDE(c) {
+      const selected = state.deSelected;
+      const chosenOpt = selected !== null ? c.de.options[selected] : null;
+
+      return `
+        <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-5">
+          <div>
+            <h3 class="font-display font-bold text-lg text-slateBlue">4. Diseño Experimental y Simulación (DE)</h3>
+            <p class="text-sm text-gray-600 mt-1">${c.de.prompt}</p>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3">
+            ${c.de.options.map((opt, i) => {
+              const isChosen = selected === i;
+              let borderClass = 'border-gray-200 hover:border-slateBlue/50 bg-ivory/40';
+              if (selected !== null) {
+                if (isChosen) {
+                  borderClass = opt.score === 2 ? 'border-sage bg-sageLight/60 ring-1 ring-sage'
+                    : opt.score === 1 ? 'border-amberAccent bg-amberSoft/50 ring-1 ring-amberAccent'
+                    : 'border-red-400 bg-red-50 ring-1 ring-red-400';
+                } else {
+                  borderClass = 'border-gray-100 bg-gray-50/50 opacity-65';
+                }
+              }
+              return `
+                <button ${selected !== null ? 'disabled' : ''} onclick="selectDE(${i})"
+                  class="w-full text-left p-4 rounded-xl border transition ${borderClass}">
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <span class="block font-display font-bold text-sm sm:text-base text-slateBlue">${opt.title}</span>
+                      <span class="block text-xs sm:text-sm text-gray-700 mt-1">${opt.desc}</span>
+                    </div>
+                    ${isChosen ? scoreBadge(opt.score) : ''}
+                  </div>
+                  ${isChosen ? `<p class="mt-2.5 text-xs sm:text-sm text-gray-700 border-t border-black/5 pt-2">${opt.feedback}</p>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Simulador visual del experimento elegido -->
+          ${chosenOpt ? `
+            <div class="rounded-2xl bg-ivory border border-gray-200 p-5 space-y-4 fade-in">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="font-display font-bold text-sm text-slateBlue flex items-center gap-2">
+                  <span>🔬</span> Simulación visual del diseño elegido
+                </h4>
+                ${!state.simCompleted ? `
+                  <button onclick="runSimulation()" ${state.simRunning ? 'disabled' : ''}
+                    class="px-4 py-1.5 rounded-lg bg-amberAccent text-white text-xs font-semibold hover:opacity-90 transition shadow-sm">
+                    ${state.simRunning ? 'Ejecutando...' : '▶ Ejecutar experimento'}
+                  </button>
+                ` : `<span class="text-xs font-semibold text-sage">✓ Simulación completada</span>`}
+              </div>
+
+              ${renderVisualSimSVG(c.id, chosenOpt.id, state.simRunning || state.simCompleted)}
+
+              ${state.simCompleted ? `
+                <div class="p-3.5 rounded-xl text-xs sm:text-sm ${chosenOpt.score === 2 ? 'bg-sageLight text-sage' : 'bg-amberSoft text-amber-900'} font-medium">
+                  ${chosenOpt.simResult}
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button onclick="finishCase()" class="px-6 py-2.5 rounded-xl bg-slateBlue text-white text-sm font-semibold hover:bg-slateBlueLight transition shadow-sm">
+                Ver resultados y comparativa empírica →
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function selectDE(idx) {
+      state.deSelected = idx;
+      state.scores.DE = CASES[state.caseIndex].de.options[idx].score;
+      state.simRunning = false;
+      state.simCompleted = false;
+      renderCaseStep();
+    }
+
+    function runSimulation() {
+      state.simRunning = true;
+      renderCaseStep();
+      setTimeout(() => {
+        state.simRunning = false;
+        state.simCompleted = true;
+        renderCaseStep();
+      }, 1800);
+    }
+
+    function renderVisualSimSVG(caseId, designType, animated) {
+      if (caseId === 'evaporacion') {
+        const w1H = animated ? 22 : 52;
+        const w1Y = animated ? 108 : 78;
+        const w2H = animated ? 68 : 80;
+        const w2Y = animated ? 62 : 50;
+        return `
+          <svg viewBox="0 0 400 150" class="w-full max-w-md mx-auto h-36 bg-white rounded-xl border border-gray-200 p-2">
+            <!-- Plato ancho -->
+            <rect x="40" y="${w1Y}" width="130" height="${w1H}" rx="4" fill="#60A5FA" class="water-level" />
+            <path d="M35 70 L35 130 L175 130 L175 70" fill="none" stroke="#1E3A5F" stroke-width="3" stroke-linecap="round"/>
+            <text x="105" y="145" text-anchor="middle" font-size="11" fill="#4B5563">Recipiente ancho</text>
+            <!-- Vaso estrecho -->
+            <rect x="260" y="${w2Y}" width="55" height="${w2H}" rx="4" fill="#3B82F6" class="water-level" />
+            <path d="M256 40 L256 130 L319 130 L319 40" fill="none" stroke="#1E3A5F" stroke-width="3" stroke-linecap="round"/>
+            <text x="288" y="145" text-anchor="middle" font-size="11" fill="#4B5563">Vaso estrecho</text>
+            ${designType === 'bad' ? `<text x="200" y="22" text-anchor="middle" font-size="11" fill="#D97706" font-weight="bold">⚠ Variables mezcladas (sol/sombra)</text>` : ''}
+          </svg>
+        `;
+      } else if (caseId === 'cafe') {
+        const t1H = animated ? 35 : 80;
+        const t1Y = animated ? 95 : 50;
+        const t2H = animated ? 62 : 80;
+        const t2Y = animated ? 68 : 50;
+        return `
+          <svg viewBox="0 0 400 150" class="w-full max-w-md mx-auto h-36 bg-white rounded-xl border border-gray-200 p-2">
+            <!-- Termómetro Metal -->
+            <rect x="95" y="40" width="24" height="90" rx="12" fill="#F3F4F6" stroke="#1E3A5F" stroke-width="2"/>
+            <rect x="100" y="${t1Y}" width="14" height="${t1H}" rx="7" fill="${animated ? '#60A5FA' : '#EF4444'}" class="temp-bar"/>
+            <text x="107" y="145" text-anchor="middle" font-size="11" fill="#4B5563">Metal (${animated ? '54 °C' : '85 °C'})</text>
+            <!-- Termómetro Cerámica -->
+            <rect x="275" y="40" width="24" height="90" rx="12" fill="#F3F4F6" stroke="#1E3A5F" stroke-width="2"/>
+            <rect x="280" y="${t2Y}" width="14" height="${t2H}" rx="7" fill="${animated ? '#F59E0B' : '#EF4444'}" class="temp-bar"/>
+            <text x="287" y="145" text-anchor="middle" font-size="11" fill="#4B5563">Cerámica (${animated ? '67 °C' : '85 °C'})</text>
+            ${designType === 'bad' ? `<text x="200" y="22" text-anchor="middle" font-size="11" fill="#D97706" font-weight="bold">⚠ Tapa presente solo en cerámica</text>` : ''}
+          </svg>
+        `;
+      } else {
+        const p1H = animated ? 68 : 14;
+        const p1Y = animated ? 52 : 106;
+        const p2H = animated ? 42 : 14;
+        const p2Y = animated ? 78 : 106;
+        return `
+          <svg viewBox="0 0 400 150" class="w-full max-w-md mx-auto h-36 bg-white rounded-xl border border-gray-200 p-2">
+            <!-- Maceta 8h luz -->
+            <rect x="100" y="${p1Y}" width="8" height="${p1H}" rx="4" fill="#4A7C59" class="plant-stem"/>
+            <rect x="75" y="118" width="58" height="16" rx="3" fill="#B45309"/>
+            <text x="104" y="147" text-anchor="middle" font-size="11" fill="#4B5563">8 h de luz</text>
+            <!-- Maceta 4h luz -->
+            <rect x="280" y="${p2Y}" width="8" height="${p2H}" rx="4" fill="#84A98C" class="plant-stem"/>
+            <rect x="255" y="118" width="58" height="16" rx="3" fill="#B45309"/>
+            <text x="284" y="147" text-anchor="middle" font-size="11" fill="#4B5563">4 h de luz</text>
+            ${designType === 'bad' ? `<text x="200" y="22" text-anchor="middle" font-size="11" fill="#D97706" font-weight="bold">⚠ Riego y sustrato diferentes</text>` : ''}
+          </svg>
+        `;
+      }
+    }
+
+    function nextStep() {
+      state.step += 1;
+      renderCaseStep();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function finishCase() {
+      state.view = 'results';
+      updateProgressBar();
+      renderResults();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 6. PANTALLA FINAL DE RESULTADOS Y COMPARATIVA EMPÍRICA
+    // =========================================================================
+    function renderResults() {
+      const keys = ['PS', 'VC', 'VI', 'FH', 'VD', 'DE'];
+      const totalSum = keys.reduce((acc, k) => acc + state.scores[k], 0);
+      const userMean = (totalSum / 6).toFixed(2);
+      const diff = (userMean - EMPIRICAL_GLOBAL_MEAN).toFixed(2);
+
+      // Diagnóstico personalizado con guiño académico
+      let diagTitle = '';
+      let diagText = '';
+      if (userMean >= 1.75) {
+        diagTitle = '¡Nivel de Cátedra en Indagación Científica!';
+        diagText = `Has logrado una media de ${userMean}/2.00, superando con holgura el "muro" del Diseño Experimental (0.82) y la Variable Dependiente (0.88) donde más dificultades encontró la muestra de Izquierdo-Sanchis et al. (2025).`;
+      } else if (userMean >= 1.25) {
+        diagTitle = '¡Muy sólido pensamiento procedimental!';
+        diagText = `Con ${userMean}/2.00 superas la media empírica del estudio (1.08/2.00). Tienes un buen instinto investigador; afinar el control de variables y la precisión experimental te llevará a la excelencia.`;
+      } else {
+        diagTitle = '¡El verdadero aprendizaje empieza cuestionando!';
+        diagText = `Tu media (${userMean}/2.00) está en sintonía con los retos reales observados en el estudio de 2025 (media 1.08). Como señalan sus autores, la indagación científica se entrena practicando el diseño de experimentos reales.`;
+      }
+
+      appEl.innerHTML = `
+        <div class="fade-in space-y-6">
+          <!-- Tarjeta de resumen global -->
+          <section class="bg-slateBlue text-white rounded-3xl p-6 sm:p-8 shadow-md">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div class="space-y-2 max-w-2xl">
+                <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide uppercase">
+                  Informe de Indagación · ${CASES[state.caseIndex].title}
+                </span>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold">${diagTitle}</h2>
+                <p class="text-sm sm:text-base text-white/85 leading-relaxed">${diagText}</p>
+              </div>
+              <div class="shrink-0 bg-white/10 border border-white/20 rounded-2xl p-5 text-center min-w-[160px]">
+                <span class="block text-xs uppercase tracking-wider text-white/75">Tu media global</span>
+                <span class="block font-display text-4xl font-extrabold mt-1">${userMean}</span>
+                <span class="block text-xs text-white/75 mt-1">sobre 2.00 pts</span>
+                <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${diff >= 0 ? 'bg-sage text-white' : 'bg-amberAccent text-white'}">
+                  ${diff >= 0 ? '+' : ''}${diff} vs. estudio (1.08)
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Gráfico comparativo SVG -->
+          <section class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-display font-bold text-lg text-slateBlue">Comparativa Empírica por Destreza (Escala 0 – 2)</h3>
+                <p class="text-xs text-gray-500">Tus resultados frente a la media de N = 213 futuros docentes (Izquierdo-Sanchis et al., 2025)</p>
+              </div>
+              <div class="flex items-center gap-4 text-xs font-medium">
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slateBlue inline-block"></span> Tú</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amberAccent/80 inline-block"></span> Estudio 2025</span>
+              </div>
+            </div>
+
+            <div class="w-full overflow-x-auto">
+              ${renderComparisonChartSVG(keys)}
+            </div>
+          </section>
+
+          <!-- Desglose en tarjetas -->
+          <section class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            ${keys.map(k => `
+              <div class="bg-white rounded-xl p-4 border border-gray-200 flex flex-col justify-between gap-2">
+                <span class="text-xs font-semibold text-gray-500">${EMPIRICAL_BENCHMARK[k].full}</span>
+                <div class="flex items-baseline justify-between">
+                  <span class="font-display text-2xl font-bold text-slateBlue">${state.scores[k]}<span class="text-xs font-normal text-gray-400">/2</span></span>
+                  <span class="text-[11px] text-gray-500">Ref: ${EMPIRICAL_BENCHMARK[k].ref}</span>
+                </div>
+              </div>
+            `).join('')}
+          </section>
+
+          <!-- Acciones finales -->
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button onclick="startCase(${state.caseIndex})"
+              class="px-5 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-700 text-sm font-semibold hover:border-slateBlue hover:text-slateBlue transition">
+              Repetir este caso
+            </button>
+            <button onclick="goHome()"
+              class="px-6 py-2.5 rounded-xl bg-sage text-white text-sm font-semibold hover:opacity-90 transition shadow-sm">
+              Probar otro caso de laboratorio
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderComparisonChartSVG(keys) {
+      const width = 680;
+      const height = 240;
+      const padLeft = 40;
+      const padBottom = 42;
+      const padTop = 20;
+      const chartH = height - padBottom - padTop;
+      const groupW = (width - padLeft - 20) / keys.length;
+
+      const yPos = val => padTop + chartH - (val / 2) * chartH;
+
+      let bars = '';
+      keys.forEach((k, i) => {
+        const xBase = padLeft + i * groupW + 14;
+        const uVal = state.scores[k];
+        const rVal = EMPIRICAL_BENCHMARK[k].ref;
+        const uY = yPos(uVal);
+        const rY = yPos(rVal);
+
+        bars += `
+          <!-- Barra usuario -->
+          <rect x="${xBase}" y="${uY}" width="26" height="${padTop + chartH - uY}" rx="5" fill="#1E3A5F" />
+          <text x="${xBase + 13}" y="${uY - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#1E3A5F">${uVal}</text>
+
+          <!-- Barra referencia -->
+          <rect x="${xBase + 30}" y="${rY}" width="26" height="${padTop + chartH - rY}" rx="5" fill="#D97706" fill-opacity="0.82" />
+          <text x="${xBase + 43}" y="${rY - 6}" text-anchor="middle" font-size="10" font-weight="600" fill="#B45309">${rVal}</text>
+
+          <!-- Etiqueta eje X -->
+          <text x="${xBase + 28}" y="${height - 14}" text-anchor="middle" font-size="11" font-weight="600" fill="#4B5563">${EMPIRICAL_BENCHMARK[k].label}</text>
+        `;
+      });
+
+      return `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full min-w-[520px] h-auto">
+          <!-- Líneas horizontales de guía -->
+          ${[0, 0.5, 1, 1.5, 2].map(v => `
+            <line x1="${padLeft}" y1="${yPos(v)}" x2="${width - 10}" y2="${yPos(v)}" stroke="#E5E7EB" stroke-dasharray="${v === 0 ? '' : '4 4'}" />
+            <text x="${padLeft - 8}" y="${yPos(v) + 4}" text-anchor="end" font-size="10" fill="#9CA3AF">${v.toFixed(1)}</text>
+          `).join('')}
+          ${bars}
+        </svg>
+      `;
+    }
+
+    function scoreBadge(score) {
+      if (score === 2) return `<span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold bg-sage text-white">2 / 2 pts</span>`;
+      if (score === 1) return `<span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amberAccent text-white">1 / 2 pts</span>`;
+      return `<span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-500 text-white">0 / 2 pts</span>`;
+    }
+
+    // Inicializar
+    window.onload = function () {
+      render();
+    };
+  </script>
+</body>
+</html>
